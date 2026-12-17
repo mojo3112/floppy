@@ -1,4 +1,4 @@
-![Package Logo](./floppylogo(201).png)
+![Package Logo](./floppylogo.png)
 
 
 FiLtering OPtimally using PYthon (`floppy-cmb`) v0.8.1 
