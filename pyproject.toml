@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+# NOTE: "floppy" is already taken on PyPI (an unrelated static-site tool), so the
+# *distribution* name is floppy-cmb. You still `import floppy`.
+name = "floppy-cmb"
+version = "0.8.1"
+description = "FiLtering OPtimally using PYthon: optimal filtering for bubble-collision signatures in CMB data"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Jahanvi Maheshwari", email = "j.maheshwari@unsw.edu.au" }]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Astronomy",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "healpy>=1.16",
+    "camb>=1.5",
+    "matplotlib>=3.7",
+    "pandas>=2.0",
+    "joblib",
+]
+
+[project.optional-dependencies]
+lensing = ["lenspyx"]          # true lensing in CMB_Simulator.lensed_map_gen
+cobaya  = ["cobaya>=3.5"]      # bubblelikelihood.py
+dev     = ["pytest>=7"]
+all     = ["lenspyx", "cobaya>=3.5", "pytest>=7"]
+
+[project.urls]
+Homepage = "https://github.com/mojo3112/floppy"
+Issues   = "https://github.com/mojo3112/floppy/issues"
+
+[tool.setuptools.packages.find]
+include = ["floppy*"]
+
+[tool.setuptools.package-data]
+floppy = ["data/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: slow tests (CAMB / full polarisation templates); run with -m slow"]
+addopts = "-m 'not slow'"

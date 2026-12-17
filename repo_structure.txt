@@ -1,0 +1,23 @@
+floppy/                          <- git repo root (github.com/mojo3112/floppy)
+├── floppy/                      <- the importable package
+│   ├── __init__.py
+│   ├── blobtemp.py              blob temperature map simulator
+│   ├── blobpol.py               blob polarisation map simulator
+│   ├── cambsims.py              CMB Gaussian / lensed simulator (CMB_Simulator)
+│   ├── noise_sim.py             FFP10-like noise simulator + F_cls solver
+│   ├── thermal_blob_filter.py   thermal optimal filter
+│   ├── pol_blob_filter.py       polarisation optimal filter
+│   ├── thermal_significance.py  significance / SNR algorithms
+│   ├── adjacency_analysis.py    adjacency / p-value analysis
+│   ├── bubblelikelihood.py      cobaya likelihood (needs floppy-cmb[cobaya])
+│   ├── utils.py                 plotting + masking helpers
+│   └── data/                    (optional) SMALL files shipped inside the wheel
+├── tests/                       pytest suite
+├── data/                        large data: keep out of git / the wheel
+├── tutorials/                   notebooks
+├── .github/workflows/tests.yml  CI
+├── pyproject.toml               single source of packaging truth (replaces setup.py)
+├── standalone_dependencies_install.py
+├── requirements-frozen.txt      the original pinned environment (reproducibility only)
+├── README.md
+└── LICENSE

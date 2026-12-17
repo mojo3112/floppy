@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.venv/
+.ipynb_checkpoints/
+# large Planck / FFP10 products: host these elsewhere (PLA, Zenodo, GitHub Releases)
+data/*.fits
