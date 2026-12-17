@@ -1,109 +1,242 @@
-![Package Logo](./floppylogo.png)
+<p align="center">
+  <img src="https://raw.githubusercontent.com/mojo3112/floppy/main/docs/floppy_logo.png" alt="floppy logo" width="320">
+</p>
 
+<h1 align="center">floppy</h1>
+<p align="center"><b>FiLtering OPtimally using PYthon</b><br>
+Optimal filtering for bubble-collision signatures in CMB temperature and polarisation data</p>
 
-FiLtering OPtimally using PYthon (`floppy-cmb`) v0.8.1 
-____________________________________________________________________________________________________________________________________________________
+<p align="center">
+  <a href="https://github.com/mojo3112/floppy/actions/workflows/tests.yml"><img src="https://github.com/mojo3112/floppy/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
+  <img src="https://img.shields.io/badge/python-%E2%89%A53.10-blue" alt="python">
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="license">
+</p>
 
-Version: 2.0.1
-Latest Release: December 2026
-Patch Updates: major bug and dependency fixes, addition of two new tutorials and function classes, noise simulator online, polarisation simulator online
+| | |
+|---|---|
+| **Package (PyPI name)** | `floppy-cmb` &nbsp;(imported as `import floppy`) |
+| **Version** | 2.0.1 |
+| **Latest release** | December 2026 |
+| **Author** | Jahanvi Maheshwari (UNSW) |
+| **Contact** | j.maheshwari@unsw.edu.au |
 
-----------------------------------------------------------------------------------------------------------------------------------------------------
-License and Copyright Information
+> **Note on naming.** The name `floppy` on PyPI belongs to an unrelated project, so the distribution is published as `floppy-cmb`. The Python import name remains `floppy`.
 
-Copyright: Jahanvi Maheshwari 
-Release Year (v1.0.0): 2025
-Release Year (v2.0.1): 2026
+---
 
-If you are using any part of this code, please cite the documentation paper:
-[TBA]
+## Table of contents
 
-The comprehensive documentation is found at the following link:
-[TBA]
+1. [Overview](#overview)
+2. [Installation](#installation)
+3. [Required data](#required-data)
+4. [Quick start](#quick-start)
+5. [Noise simulation](#noise-simulation)
+6. [Package contents](#package-contents)
+7. [Tutorials](#tutorials)
+8. [Testing](#testing)
+9. [Citation and acknowledgements](#citation-and-acknowledgements)
+10. [License and contact](#license-and-contact)
 
-If you are using this code on the Planck 2018 data (PR3), please cite the following paper:
-[Planck 2018 results. I. Overview](https://inspirehep.net/literature/1682875)
+---
 
-This is an open to public resource and can be used. If you would like to make changes to the source code, please contact us at: j.maheshwari@unsw.edu.au
+## Overview
 
-----------------------------------------------------------------------------------------------------------------------------------------------------
+`floppy` is a Python package for searching for the imprints of cosmic bubble collisions in Cosmic Microwave Background (CMB) data. It provides a complete pipeline, from simulation through detection to statistical significance:
 
-Code Dependencies
+- **Simulation.** Gaussian CMB realisations from CAMB power spectra (temperature and polarisation), optional true lensing via `lenspyx`, FFP10-like pixel-weighted noise, and bubble-collision templates in both temperature and polarisation.
+- **Optimal filtering.** Matched filters for thermal (temperature) and polarisation (E-mode) collision signatures, applied on the sphere in harmonic space with HEALPix.
+- **Significance and detection.** Significance maps relative to Gaussian simulations, thresholding, blob extraction, signal-to-noise estimation and adjacency/p-value analysis of candidate features.
+- **Inference.** An external [Cobaya](https://cobaya.readthedocs.io) likelihood for the temperature collision profile.
 
-To use `floppy-cmb` successfully, you will need to download the following codes:
-`camb`, `cobaya`, `healpy`, `matplotlib`, `numpy`, `pandas`, `scipy`, and `wheel`.
+`floppy` is a Python adaptation of the optimal-filtering approach of McEwen et al. (originally implemented in Fortran), with additional functionality. See [Citation and acknowledgements](#citation-and-acknowledgements).
 
-The installation instructions can be found at their respective documentations. (Recommended to download all dependencies individually, the below setup file is if you are running the `git clone`.)
+---
 
-Alternatively, running the `standalone_dependencies_install.py` script should download all dependencies for this code.
+## Installation
 
-Also note that downloading the `floppy-cmb` package should be sufficient if your goal is to run it out of the box. If you wish to alter the code, we suggest git cloning the repository.
+`floppy` requires **Python 3.10 or newer**. Core dependencies (`numpy`, `scipy`, `healpy`, `camb`, `matplotlib`, `pandas`, `joblib`) are installed automatically by `pip`. Use of a virtual environment is recommended.
 
-You will also need to download the Planck Commander map, the HFI mask, and CMB Power Spectrum from the PLA into the data folder for callable functions - or change the source code to add file path for data files.
+### From GitHub (available now)
 
-For the Commander-like noise variance maps, you can download the files contained in the `data` folder and utilise them in the `NoiseSimulator` code. 
+```bash
+pip install "git+https://github.com/mojo3112/floppy.git"
+```
 
-Alternatively, downloading and extracting all files from the `data` folder works too. (Recommended)
+With optional extras (see below):
 
------------------------------------------------------------------------------------------------------------------------------------------------------
-Installation Instructions
+```bash
+pip install "floppy-cmb[lensing,cobaya] @ git+https://github.com/mojo3112/floppy.git"
+```
 
-The distribution name on PyPI is `floppy-cmb` (the name `floppy` belongs to an unrelated project). You still call `import floppy` to use it via interactive notebooks.
+### From PyPI (planned; official publication 2028)
 
-via pip (GitHub, works today)
-    pip install "git+https://github.com/mojo3112/floppy.git"
-    pip install "floppy-cmb[lensing] @ git+https://github.com/mojo3112/floppy.git"   # + true lensing (lenspyx)
+```bash
+pip install floppy-cmb                  # lite install: core functionality
+pip install "floppy-cmb[lensing,cobaya]"   # adds lenspyx and cobaya
+```
 
-via pip (PyPI, once published (2028 official publication))
-    pip install floppy-cmb   # This install a lite version which allows basic functionality, but no `cobaya` or `lenspyx` functionality.
-    pip install "floppy-cmb[lensing,cobaya]"  # This installs the `lenspyx` and `cobaya` dependencies which are not available in the lite version.
+### Optional extras
 
-via git clone (if you want to edit the code)
-    git clone https://github.com/mojo3112/floppy.git
-    cd floppy
-    pip install -e ".[dev,lensing,cobaya]"
-    pytest            # fast tests
-    pytest -m slow    # CAMB / polarisation tests
+| Extra | Installs | Needed for |
+|---|---|---|
+| `lensing` | `lenspyx` | `CMB_Simulator.lensed_map_gen` (true, non-Gaussian lensing) |
+| `cobaya` | `cobaya` | `floppy.bubblelikelihood` (MCMC likelihood runs) |
+| `dev` | `pytest` | running the test suite |
+| `all` | all of the above | |
 
-Quick check
-    python -c "import floppy; print(floppy.__version__)"
+The lite install provides all simulation, filtering and significance functionality, but not true lensing or Cobaya likelihood runs.
 
-Noise simulation: solving F_cls
-    from floppy import Noise_Simulator
-    G = Noise_Simulator.make_G("ffp10_var_map_100ghz_IEB_fullres.fits")
-    Noise_Simulator.generate_F_cls(G, "target_Hcls.txt", save_path="F_cls.txt")
-    sim = Noise_Simulator("F_cls.txt", "ffp10_var_map_100ghz_IEB_fullres.fits", nside=2048)
-    maps = sim.noise_simulate(seed=1)
+### From source (for development)
 
------------------------------------------------------------------------------------------------------------------------------------------------------
+```bash
+git clone https://github.com/mojo3112/floppy.git
+cd floppy
+pip install -e ".[dev,lensing,cobaya]"
+```
 
-Tutorials
-This package comes with **five** tutorial files in order:
--> basicrun_tutorial.ipynb : this notebook walks through the following:
-    1. map generation (w and wo noise, w and wo cmb, w and wo blobs) - done
-    2. blob detection tutorial - done with current filters (to be updated in later version)
-    3. significance map generation - done - this has dependence on the 'avg for R=10.fits'; 'std for R=10.fits' and 'thresholds arr 0.8.txt' files.
-        3.1 thresholded map generation - done
+### Verify the installation
 
+```bash
+python -c "import floppy; print(floppy.__version__)"
+```
 
--> planck_tutorial.ipynb : this notebook is a run out of the box file that can be run on Planck Commander data (run kind of executable, .py) 
+A script, `standalone_dependencies_install.py`, is also included in the repository to install dependencies and download the Planck data files in one step.
 
--> snr_tutorial.ipynb :  this notebook walks through generation of signal to noise ratio tutorial file
+---
 
--> sensitivity_tutorial.ipynb :  notebook to construct sensitivity grid plots tutorial file 
+## Required data
 
--> cobaya_tutorial.ipynb : We  provide the likelihood python script and .yaml files with this package to allow for runs with Cobaya labelled: bubblelikelihood.py and bubble.yaml. Note these are for the temperature bubble universe collision profile, and future versions of floppy will provide additional likelihood + yaml files for different use cases. Note: these can be run via shell or via any Python interpretors that are compatible with Cobaya. See the Cobaya documentation for more information about external likelihoods.
+The package code runs without any data files, but analysis of real data requires the following products from the [Planck Legacy Archive (PLA)](https://pla.esac.esa.int):
 
------------------------------------------------------------------------------------------------------------------------------------------------------
-Copyright Jahanvi Maheshwari (2025).
+- Planck 2018 (PR3) **Commander CMB map**: `COM_CMB_IQU-commander_2048_R3.00_full.fits`
+- Planck 2018 **common intensity mask**: `COM_Mask_CMB-common-Mask-Int_2048_R3.00.fits`
+- Planck 2018 **best-fit CMB power spectrum** (e.g. `COM_PowerSpect_CMB-base-plikHM-TTTEEE-lowl-lowE-lensing-minimum-theory_R3.01.txt`)
 
+Place these in a `data/` folder, or pass explicit file paths to the relevant functions.
 
+The Commander-like noise variance maps used by `Noise_Simulator` are provided in the `data/` folder of the GitHub repository. Downloading and extracting the whole `data/` folder is recommended.
 
+> **Note.** On first use, recent versions of `healpy` download HEALPix pixel-window files, so the first simulation requires an internet connection.
 
+---
 
+## Quick start
 
+Simulate a CMB map, inject a thermal bubble-collision signature, filter, and compute the maximum significance:
 
+```python
+import numpy as np
+from floppy import CMB_Simulator, BlobTemp_Gen, TempBlob_Detect, TempBlob_Signifi
 
+nside = 256
+R = np.radians(15)                       # angular size of the collision (radians)
 
-End floppy READ_ME
-____________________________________________________________________________________________________________________________________________________
+# 1. CMB realisation from a CAMB power spectrum
+sim = CMB_Simulator(nside)
+cls = sim.gauss_power_spec_gen()
+cmb = sim.simulate(cls, iter_num=1)      # iter_num is the random seed
+
+# 2. Inject a collision: size, colatitude, longitude (radians), amplitude
+blob = BlobTemp_Gen(nside).blob_map_func(R, np.radians(100), np.radians(40), 1e-4)
+data = cmb + blob
+
+# 3. Build the optimal filter and apply it
+detector = TempBlob_Detect(nside, R, cls)
+psi_lms = detector.make_psi_lms()
+filtered = TempBlob_Detect.filter_apply(data, psi_lms, nside)
+
+# 4. Significance relative to the Gaussian (mean, std) maps for this R
+sig = TempBlob_Signifi.signifi(filtered, np.zeros_like(filtered),
+                               np.full_like(filtered, filtered.std()), nside)
+peak, pixel, theta, phi = TempBlob_Signifi.max_signifi(nside, sig)
+```
+
+In real analyses the mean and standard deviation maps come from a large ensemble of Gaussian simulations at each filter scale `R`, rather than from the single map as in this illustration. All angles are in **radians** unless stated otherwise.
+
+---
+
+## Noise simulation
+
+`Noise_Simulator` produces FFP10-like noise, `H_X = G_X · F_X` for X in {T, E, B}, where `F_X` are isotropic Gaussian fields and `G_X` is the normalised pixel weighting derived from the noise variance maps. The spectra `F_cls` must be solved once for a given resolution and variance map; this does not require an existing simulator instance.
+
+```python
+from floppy import Noise_Simulator
+
+var_map = "ffp10_var_map_100ghz_IEB_fullres.fits"
+
+# One-off: solve for F_cls given the weighting G and the target average spectra
+G = Noise_Simulator.make_G(var_map)
+Noise_Simulator.generate_F_cls(G, "target_Hcls.txt", save_path="F_cls.txt")
+
+# Simulate
+sim = Noise_Simulator("F_cls.txt", var_map, nside=2048)
+maps = sim.noise_simulate(seed=1)                   # [T, E, B] maps
+iqu  = sim.noise_simulate(seed=1, output="IQU")     # [T, Q, U], to add to a CMB map
+```
+
+The target spectra must be in the order `[TT, EE, BB, (TE, EB, TB)]`, with `lmax = 3*nside - 1`, and in consistent units (K² for the spectra, with a dimensionless `G`). At `nside = 2048` the solver is memory-intensive (the Legendre matrices occupy roughly 450 MB each).
+
+---
+
+## Package contents
+
+| Module | Main class | Purpose |
+|---|---|---|
+| `cambsims` | `CMB_Simulator` | Gaussian and lensed CMB simulations (T, or T/Q/U), masking |
+| `noise_sim` | `Noise_Simulator` | FFP10-like noise simulation and `F_cls` solver |
+| `blobtemp` | `BlobTemp_Gen` | Thermal (temperature) bubble-collision profiles and maps |
+| `blobpol` | `BlobPolGen` | Polarisation bubble-collision profiles (Q, U, E, B) |
+| `thermal_blob_filter` | `TempBlob_Detect` | Optimal filter construction and application (temperature) |
+| `pol_blob_filter` | `PolBlob_Detect` | Optimal filter construction and application (E-mode) |
+| `thermal_significance` | `TempBlob_Signifi` | Significance maps, thresholding, blob extraction, SNR |
+| `adjacency_analysis` | `Adjacent_evals` | Adjacency, p-value and confidence-interval analysis of candidates |
+| `bubblelikelihood` | `MyLikelihood` | Cobaya external likelihood (requires the `cobaya` extra) |
+| `utils` | `Utils` | Plotting (Mollweide, Cartesian, 3-D) and masking helpers |
+
+---
+
+## Tutorials
+
+Five tutorial notebooks, in suggested order, are provided in the `tutorials/` folder:
+
+1. **`basicrun_tutorial.ipynb`**: map generation (with and without noise, CMB and collisions); blob detection with the current filters; significance and thresholded map generation. Depends on the files `avg for R=10.fits`, `std for R=10.fits` and `thresholds arr 0.8.txt`.
+2. **`planck_tutorial.ipynb`**: an out-of-the-box run on the Planck Commander data.
+3. **`snr_tutorial.ipynb`**: signal-to-noise ratio calculation.
+4. **`sensitivity_tutorial.ipynb`**: construction of sensitivity grid plots.
+5. **`cobaya_tutorial.ipynb`**: runs with Cobaya using `bubblelikelihood.py` and `bubble.yaml`. These describe the temperature collision profile; additional likelihoods and `.yaml` files for other use cases are planned for future versions. External likelihoods can be run from the shell or any Cobaya-compatible interpreter (see the Cobaya documentation).
+
+---
+
+## Testing
+
+```bash
+pip install -e ".[dev,lensing]"
+pytest             # fast tests (a few seconds)
+pytest -m slow     # CAMB and polarisation tests
+```
+
+Tests run at low resolution and are also executed by continuous integration on every push.
+
+---
+
+## Citation and acknowledgements
+
+If you use any part of this code, please cite the documentation paper:
+
+> [TBA]
+
+Comprehensive documentation: [TBA]
+
+If you use `floppy` on Planck 2018 (PR3) data, please also cite:
+
+> Planck Collaboration, *Planck 2018 results. I. Overview and the cosmological legacy of Planck*. [INSPIRE record](https://inspirehep.net/literature/1682875)
+
+`floppy` is a Python adaptation of the optimal bubble-collision filtering code of McEwen et al. [reference TBA], with extended functionality.
+
+---
+
+## License and contact
+
+Released under the [MIT License](LICENSE). Copyright © 2025–2026 Jahanvi Maheshwari.
+
+To report a bug, please open an [issue](https://github.com/mojo3112/floppy/issues). To propose changes to the source code, or for any other enquiry, contact j.maheshwari@unsw.edu.au.
