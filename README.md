@@ -1,4 +1,5 @@
-![Package Logo](./floppy v0.8.1 logo.png)
+![Package Logo](./floppylogo(201).png)
+
 
 
 TO DO STILL
