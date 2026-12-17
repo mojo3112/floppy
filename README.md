@@ -221,11 +221,18 @@ Tests run at low resolution and are also executed by continuous integration on e
 
 ## Citation and acknowledgements
 
-If you use any part of this code, please cite the documentation paper:
+If you use any part of this code, please cite the following (documentation paper will be released with PyPI availability):
 
-> [TBA]
+```bibtex
+@article{Maheshwari2026floppycmb,
+  title={floppy-cmb github},
+  author={Maheshwari, Jahanvi},
+  journal={tbaX},
+  year={2026},
+  url={https:/github.com/mojo3112/floppy.git}
+}
+```
 
-Comprehensive documentation: [TBA]
 
 If you use `floppy` on Planck 2018 (PR3) data, please also cite:
 
